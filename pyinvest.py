@@ -1,12 +1,8 @@
 # Alexandre Davison
 
-import math
 import random
 import datetime
 import statistics
-import locale
-
-locale.setlocale(locale.LC_ALL, 'pt_BR.UTF-8')
 
 
 def converter_taxa(taxa_anual):
@@ -24,6 +20,9 @@ def total_investido(capital, aporte, meses):
 
 
 def calcular_montante(capital, aporte, taxa, meses):
+    if taxa == 0:
+        return total_investido(capital, aporte, meses)
+
     montante = capital * ((1 + taxa) ** meses)
     montante_aportes = aporte * (((1 + taxa) ** meses - 1) / taxa)
     return montante + montante_aportes
@@ -75,7 +74,9 @@ def calcular_fii(capital, aporte, taxa, meses):
 
 
 def formatar(valor):
-    return locale.currency(valor, grouping=True)
+    # 1,234.56 -> 1.234,56 (sem depender do idioma instalado no sistema)
+    texto = f"{valor:,.2f}"
+    return "R$ " + texto.replace(",", "_").replace(".", ",").replace("_", ".")
 
 
 def calcular_datas(meses):
@@ -157,10 +158,11 @@ def main():
     cdi = float(input("CDI anual (%): "))
     pct_cdb = float(input("Percentual CDI no CDB (%): "))
     pct_lci = float(input("Percentual CDI na LCI (%): "))
-    fii = float(input("Rentabilidade FII (%): "))
+    fii = float(input("Rentabilidade mensal do FII (%): "))
     meta = float(input("Meta financeira (R$): "))
 
     gerar_relatorio(capital, aporte, meses, cdi, pct_cdb, pct_lci, fii, meta)
 
 
-main()
+if __name__ == "__main__":
+    main()
